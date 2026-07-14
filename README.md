@@ -12,9 +12,15 @@ ArgoCD によるアプリケーションの自動デプロイ基盤が整いま�
 
 | ファイル | リソース種別 | 説明 |
 |---------|-----------|------|
-| `operators.yaml` | Subscription | OpenShift Pipelines（Tekton）と OpenShift GitOps（ArgoCD）の Operator をインストール |
 | `appproject-bizapp.yaml` | AppProject | ArgoCD のプロジェクト定義。ソースリポジトリ・デプロイ先・許可リソースを制限 |
 | `argocd-app-dev.yaml` | Application | 開発環境のアプリケーションデプロイ用 ArgoCD Application |
+
+## 前提条件
+
+- OpenShift 4.x クラスタへのクラスタ管理者アクセス
+- `oc` CLI がインストール済み
+- **OpenShift Pipelines**（Tekton）Operator がインストール済み
+- **OpenShift GitOps**（ArgoCD）Operator がインストール済み
 
 ## アーキテクチャ
 
@@ -48,22 +54,7 @@ ArgoCD によるアプリケーションの自動デプロイ基盤が整いま�
 
 ## セットアップ手順
 
-### 前提条件
-
-- OpenShift 4.x クラスタへのクラスタ管理者アクセス
-- `oc` CLI がインストール済み
-
-### ステップ 1: Operator のインストール
-
-```bash
-oc apply -f operators.yaml
-oc get csv -n openshift-operators -w
-```
-
-Operator のインストール完了まで数分待ちます。
-`Succeeded` が表示されたら次のステップへ進みます。
-
-### ステップ 2: ArgoCD にリポジトリアクセス権限を設定
+### ステップ 1: ArgoCD にリポジトリアクセス権限を設定
 
 プライベートリポジトリの場合、ArgoCD がアクセスするための認証情報を登録します。
 
@@ -80,13 +71,13 @@ oc -n openshift-gitops label secret bizapp-app-repo-secret \
 
 パブリックリポジトリの場合、このステップはスキップできます。
 
-### ステップ 3: AppProject の適用
+### ステップ 2: AppProject の適用
 
 ```bash
 oc apply -f appproject-bizapp.yaml
 ```
 
-### ステップ 4: Application の適用
+### ステップ 3: Application の適用
 
 ```bash
 oc apply -f argocd-app-dev.yaml
