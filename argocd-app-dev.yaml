@@ -1,0 +1,39 @@
+# ─────────────────────────────────────────────────────
+# ArgoCD Application: 開発環境アプリケーション
+# ─────────────────────────────────────────────────────
+# アプリ用マニフェストリポジトリ（manifests-app）の overlays/dev をソースとして、
+# バックエンドとフロントエンドのアプリケーションを
+# OpenShift に自動デプロイする ArgoCD Application 定義
+#
+# 適用方法:
+#   oc apply -f bootstrap/argocd-app-dev.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: bizapp-dev
+  namespace: openshift-gitops
+  labels:
+    app.kubernetes.io/part-of: bizapp
+spec:
+  # AppProject: bizapp-app（appproject-bizapp.yaml で定義）
+  project: bizapp-app
+  source:
+    # アプリ用マニフェストリポジトリ
+    repoURL: https://github.com/juhou-merlin/bizapp-manifests-app.git
+    # 開発環境の overlay パスを指定
+    path: overlays/dev
+    targetRevision: main
+  destination:
+    # 同一クラスタにデプロイ
+    server: https://kubernetes.default.svc
+    namespace: bizapp
+  syncPolicy:
+    # 自動同期: マニフェストリポジトリの変更を検知して自動デプロイ
+    automated:
+      # 不要になったリソースを自動削除
+      prune: true
+      # 手動変更が行われても宣言的状態に自動修復
+      selfHeal: true
+    syncOptions:
+      # Namespace が存在しない場合は自動作成
+      - CreateNamespace=true

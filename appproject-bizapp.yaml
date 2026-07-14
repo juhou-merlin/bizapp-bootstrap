@@ -1,0 +1,66 @@
+# ─────────────────────────────────────────────────────
+# ArgoCD AppProject: 業務管理システム
+# ─────────────────────────────────────────────────────
+# bizapp-dev Application が所属する AppProject 定義
+# Application ごとにアクセス可能なリポジトリ・Namespace・リソース種別を制限し、
+# 最小権限の原則に基づいたマルチテナント運用を実現する
+#
+# 適用方法:
+#   oc apply -f bootstrap/appproject-bizapp.yaml
+#
+# 適用順序:
+#   1. まず本ファイル（AppProject）を適用する
+#   2. その後 Application（argocd-app-dev.yaml）を適用する
+#   Application が参照する project 名がまだ存在しない場合、同期エラーになる
+
+# ═══════════════════════════════════════════════════════
+# AppProject: アプリケーションデプロイ用
+# ═══════════════════════════════════════════════════════
+# bizapp-dev Application がこのプロジェクトに所属する
+# アプリ用マニフェストリポジトリからのデプロイのみ許可する
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: bizapp-app
+  namespace: openshift-gitops
+  labels:
+    app.kubernetes.io/part-of: bizapp
+spec:
+  # プロジェクトの説明
+  description: "業務管理システム — アプリケーションデプロイ用プロジェクト"
+
+  # ── ソースリポジトリの許可リスト ──
+  # このプロジェクトに所属する Application が参照できるリポジトリを制限する
+  sourceRepos:
+    - "https://github.com/juhou-merlin/bizapp-manifests-app.git"
+
+  # ── デプロイ先の許可リスト ──
+  # デプロイ可能なクラスタと Namespace の組み合わせを制限する
+  destinations:
+    # 同一クラスタの bizapp Namespace のみ許可
+    - server: "https://kubernetes.default.svc"
+      namespace: "bizapp"
+
+  # ── デプロイ可能なリソース種別のホワイトリスト ──
+  # アプリケーションデプロイに必要なリソースのみ許可する
+  # ClusterRole / ClusterRoleBinding 等のクラスタスコープリソースは除外
+  clusterResourceWhitelist:
+    # Namespace の自動作成を許可（syncOptions: CreateNamespace=true 用）
+    - group: ""
+      kind: "Namespace"
+
+  namespaceResourceWhitelist:
+    # コアリソース（Pod / Service / ConfigMap / Secret / PVC 等）
+    - group: ""
+      kind: "*"
+    # Deployment / ReplicaSet
+    - group: "apps"
+      kind: "*"
+    # Route（OpenShift）
+    - group: "route.openshift.io"
+      kind: "Route"
+
+  # ── Orphaned Resources の監視 ──
+  # ArgoCD が管理していないリソースが Namespace 内に存在する場合に警告する
+  orphanedResources:
+    warn: true

@@ -1,0 +1,41 @@
+# ─────────────────────────────────────────────────────
+# OpenShift Operators サブスクリプション
+# ─────────────────────────────────────────────────────
+# CI/CD 環境に必要な Operator をインストールする
+# このファイルを適用すると、以下の Operator が自動インストールされる:
+#   1. OpenShift GitOps（ArgoCD）
+#   2. OpenShift Pipelines（Tekton）
+#
+# 適用方法:
+#   oc apply -f bootstrap/operators.yaml
+#
+# 注意: Operator のインストールにはクラスタ管理者権限が必要
+
+# --- OpenShift GitOps Operator（ArgoCD）---
+# GitOps によるアプリケーションの宣言的デプロイを実現する
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: openshift-gitops-operator
+  namespace: openshift-operators
+spec:
+  channel: latest
+  installPlanApproval: Automatic
+  name: openshift-gitops-operator
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+---
+# --- OpenShift Pipelines Operator（Tekton）---
+# CI/CD パイプラインの実行基盤を提供する
+# インストールにより、git-clone / buildah 等の ClusterTask が自動登録される
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: openshift-pipelines-operator-rh
+  namespace: openshift-operators
+spec:
+  channel: latest
+  installPlanApproval: Automatic
+  name: openshift-pipelines-operator-rh
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
