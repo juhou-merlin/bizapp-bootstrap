@@ -61,6 +61,6 @@ spec:
       kind: "Route"
 
   # ── Orphaned Resources の監視 ──
-  # ArgoCD が管理していないリソースが Namespace 内に存在する場合に警告する
+  # ArgoCD が管理していないリソースが Namespace 内に存在しても警告しない
   orphanedResources:
-    warn: true
+    warn: false

@@ -14,6 +14,7 @@ metadata:
   namespace: openshift-gitops
   labels:
     app.kubernetes.io/part-of: bizapp
+    argocd.argoproj.io/managed-by: openshift-gitops
 spec:
   # AppProject: bizapp-app（appproject-bizapp.yaml で定義）
   project: bizapp-app
