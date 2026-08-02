@@ -77,7 +77,35 @@ oc -n openshift-gitops label secret bizapp-app-repo-secret \
 oc apply -f appproject-bizapp.yaml
 ```
 
-### ステップ 3: Application の適用
+### ステップ 3: デプロイ先 Namespace の管理権限を確認
+
+ArgoCD Application Controller が `bizapp` Namespace に Service、Deployment、
+Route などを作成するには、対象 Namespace の管理権限が必要です。
+
+`bizapp-manifests-app` リポジトリの `base/namespace.yaml` に次のラベルが
+設定されている場合、OpenShift GitOps Operator が必要な Role と RoleBinding を
+自動的に作成するため、追加の権限設定は不要です。
+
+```yaml
+metadata:
+  labels:
+    argocd.argoproj.io/managed-by: openshift-gitops
+```
+
+既存 Namespace を使用するなどの理由でこのラベルが設定されていない場合は、
+次のコマンドで Application Controller に `bizapp` Namespace の `admin` 権限を
+付与してください。
+
+```bash
+oc adm policy add-role-to-user admin \
+  system:serviceaccount:openshift-gitops:openshift-gitops-argocd-application-controller \
+  -n bizapp
+```
+
+このコマンドは、上記 `managed-by` ラベルによる権限設定が利用できない場合にのみ
+実行します。
+
+### ステップ 4: Application の適用
 
 ```bash
 oc apply -f argocd-app-dev.yaml
